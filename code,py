@@ -1,0 +1,71 @@
+"""
+bipolar cycle on a single neopixel (circuitpython)
+
+alternates between mania and depression states using the onboard rgb led.
+"""
+
+import time
+import random
+import board
+import neopixel
+
+# --- neopixel setup ---
+base_brightness = 0.2
+pixel = neopixel.NeoPixel(
+    board.NEOPIXEL, 1, brightness=base_brightness, auto_write=False
+)
+
+
+# --- color palettes ---
+# mania: bright, saturated
+mania_colors = [
+    (255, 255, 0),  # elec yellow
+    (255, 0, 255),  # magenta
+    (255, 80, 0),  # vivid orange
+    (0, 255, 255),  # cyan
+]
+
+# depression: dark, muted 
+deep_purple = (20, 0, 30)
+deep_blue = (0, 0, 80)
+black = (0, 0, 0)
+
+
+# --- helpers ---
+def set_pixel(color):
+    """set pixel color & show"""
+    pixel[0] = color
+    pixel.show()
+
+
+# --- state fns ---
+def flicker_mania(duration_s, dt=0.01):
+    """mania state: rapid, erratic flicker through all manic colors"""
+    end_at = time.monotonic() + duration_s
+    while time.monotonic() < end_at:
+        set_pixel(random.choice(mania_colors))
+        time.sleep(dt)
+
+
+def slow_depression(duration_s):
+    """depression state: flicker between deep purple, blue, and black"""
+    end_at = time.monotonic() + duration_s
+    depression_flicker_colors = [deep_purple, deep_blue, black]
+    while time.monotonic() < end_at:
+        # choose a color and hold it to make it obvious
+        set_pixel(random.choice(depression_flicker_colors))
+        time.sleep(random.uniform(0.2, 0.5))
+    set_pixel(black)
+    return black
+
+
+# --- main loop ---
+# this loop alternates directly between mania and depression.
+while True:
+    # --- mania phase ---
+    print("starting mania")
+    flicker_mania(duration_s=7, dt=0.01)
+
+    # --- depression phase ---
+    print("starting depression")
+    slow_depression(duration_s=7.0)
